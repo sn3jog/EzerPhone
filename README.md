@@ -27,11 +27,12 @@ Requires iOS 15 or later.
 
 ## Incoming calls in the background (VoIP push)
 
-Without a push, iOS drops the SIP connection when the app goes to the background and incoming calls are lost. The app supports PushKit VoIP push:
+Without a push, iOS drops the SIP connection when the app goes to the background and incoming calls are lost. The app supports PushKit VoIP push. Only the publisher of an app can send it a push (one APNs key), so a small **push gateway** (`gateway/`, with its own README) holds that key for every PBX:
 
-1. In your Apple developer account enable **Push Notifications** for the App ID (Xcode does this itself with automatic signing; the Release configuration signs with `sipphone.entitlements`) and create an **APNs key** (`.p8`).
-2. Your PBX needs the matching server side: store the token that the app sends with `POST <your server>/push.php` (`{"u": number, "p": SIP password, "token": hex, "env": "production"|"sandbox"}`), send a VoIP push (`apns-push-type: voip`, topic `<bundle id>.voip`, payload with `caller`) when a call arrives for that number, and hold the call until the phone registers again. That part is not in this repository.
-3. Debug builds carry no push entitlement (a free Personal Team can't have it) and use the sandbox environment if you add it yourself.
+1. **Publisher:** enable **Push Notifications** for the App ID (Xcode does this itself with automatic signing; the Release configuration signs with `sipphone.entitlements`), create an **APNs key** (`.p8`), run the gateway behind HTTPS, and put its URL into `SecretsConfig.pushGateway` before building.
+2. **App:** registers its device token at the gateway and hands only the gateway's `id` and `secret` to each PBX (`POST <pbx>/push.php`), together with the SIP account. The PBX never sees the token.
+3. **PBX:** stores them, and on a call to that number asks the gateway for a push (`POST /v1/wake`), then holds the call until the phone has registered again. That part is not in this repository; the contract is in `gateway/README.md`.
+4. Debug builds carry no push entitlement (a free Personal Team can't have it) and use the sandbox environment if you add it yourself.
 
 ## Privacy
 

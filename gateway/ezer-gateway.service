@@ -1,0 +1,22 @@
+[Unit]
+Description=EzerPhone push gateway (HTTP on localhost, behind a TLS reverse proxy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ezergateway
+Group=ezergateway
+EnvironmentFile=/etc/ezer-gateway/env
+ExecStart=/usr/bin/python3 -I /usr/local/lib/ezer-gateway/ezer_gateway.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+StateDirectory=ezer-gateway
+ProtectKernelTunables=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target
