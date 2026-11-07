@@ -23,6 +23,14 @@ Requires iOS 15 or later.
 3. **Dependencies** come through Swift Package Manager (`linphone-sdk-swift-ios`) and resolve
    when the project is opened.
 
+## Incoming calls in the background (VoIP push)
+
+Without a push, iOS drops the SIP connection when the app goes to the background and incoming calls are lost. The app supports PushKit VoIP push:
+
+1. In your Apple developer account enable **Push Notifications** for the App ID (Xcode does this itself with automatic signing; the Release configuration signs with `sipphone.entitlements`) and create an **APNs key** (`.p8`).
+2. Your PBX needs the matching server side: store the token that the app sends with `POST <serverBase>/push.php` (`{"u": number, "p": SIP password, "token": hex, "env": "production"|"sandbox"}`), send a VoIP push (`apns-push-type: voip`, topic `<bundle id>.voip`, payload with `caller`) when a call arrives for that number, and hold the call until the phone registers again. That part is not in this repository.
+3. Debug builds carry no push entitlement (a free Personal Team can't have it) and use the sandbox environment if you add it yourself.
+
 ## Privacy
 
 The app collects nothing for its developer: see [PRIVACY.md](PRIVACY.md).

@@ -21,7 +21,63 @@ final class CallKitManager: NSObject {
         provider.setDelegate(self, queue: nil)
     }
 
+    // A VoIP push is reported to CallKit before the SIP INVITE exists (the phone still has to
+    // re-register). The INVITE that follows is attached to that call instead of opening a second one.
+    private var pushCallUUID: UUID?
+    private var answerWhenInviteArrives = false
+    private var declineWhenInviteArrives = false
+    private var pushCallTimeout: DispatchWorkItem?
+
+    func reportPushCall(caller: String) {
+        let uuid = UUID()
+        let update = CXCallUpdate()
+        update.remoteHandle = CXHandle(type: .generic, value: caller.isEmpty ? "EzerPhone" : caller)
+        update.hasVideo = false
+        guard currentCallUUID == nil else {
+            // A call is already up: iOS still wants this push reported, so report it and drop it.
+            provider.reportNewIncomingCall(with: uuid, update: update) { [provider] _ in
+                provider.reportCall(with: uuid, endedAt: Date(), reason: .failed)
+            }
+            return
+        }
+        currentCallUUID = uuid
+        pushCallUUID = uuid
+        answerWhenInviteArrives = false
+        declineWhenInviteArrives = false
+        provider.reportNewIncomingCall(with: uuid, update: update) { error in
+            if let error { print("CallKit push report failed: \(error)") }
+        }
+        // The caller may hang up, or the registration may fail, before any INVITE arrives.
+        let timeout = DispatchWorkItem { [weak self] in
+            guard let self, self.pushCallUUID == uuid else { return }
+            self.pushCallUUID = nil
+            self.provider.reportCall(with: uuid, endedAt: Date(), reason: .unanswered)
+            self.currentCallUUID = nil
+        }
+        pushCallTimeout?.cancel()
+        pushCallTimeout = timeout
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30, execute: timeout)
+    }
+
     func reportIncomingCall(remote: String, callId: String) {
+        if let uuid = pushCallUUID {
+            pushCallUUID = nil
+            pushCallTimeout?.cancel()
+            if declineWhenInviteArrives {
+                declineWhenInviteArrives = false
+                LinphoneManager.shared.decline()
+                return
+            }
+            let update = CXCallUpdate()
+            update.remoteHandle = CXHandle(type: .generic, value: remote)
+            update.hasVideo = false
+            provider.reportCall(with: uuid, updated: update)
+            if answerWhenInviteArrives {
+                answerWhenInviteArrives = false
+                LinphoneManager.shared.answer()
+            }
+            return
+        }
         let uuid = UUID()
         currentCallUUID = uuid
         let update = CXCallUpdate()
@@ -91,12 +147,25 @@ extension CallKitManager: CXProviderDelegate {
     }
 
     func provider(_ provider: CXProvider, perform action: CXAnswerCallAction) {
-        LinphoneManager.shared.answer()
+        if action.callUUID == pushCallUUID {
+            answerWhenInviteArrives = true          // answered from the lock screen before the INVITE got here
+        } else {
+            LinphoneManager.shared.answer()
+        }
         action.fulfill()
     }
 
     func provider(_ provider: CXProvider, perform action: CXEndCallAction) {
-        LinphoneManager.shared.hangup()
+        if action.callUUID == pushCallUUID {
+            declineWhenInviteArrives = true
+            pushCallTimeout?.cancel()
+            // Keep waiting for the INVITE only long enough to turn it away.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in
+                if self?.pushCallUUID == action.callUUID { self?.pushCallUUID = nil }
+            }
+        } else {
+            LinphoneManager.shared.hangup()
+        }
         action.fulfill()
         currentCallUUID = nil
     }

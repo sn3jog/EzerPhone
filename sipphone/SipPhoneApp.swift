@@ -40,6 +40,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // Ensure the CallKit provider exists from process launch, so it can
         // report calls even if the app was launched in the background.
         _ = CallKitManager.shared
+        // A VoIP push can launch the app in the background, with no window to start anything from.
+        PushService.shared.start()
         return true
     }
 }

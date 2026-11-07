@@ -235,6 +235,9 @@ struct SettingsView: View {
     }
 
     private func delete(_ id: UUID) {
+        if let account = settings.accounts.first(where: { $0.id == id }) {
+            PushService.shared.forget(username: account.username, password: settings.password(for: id), accountId: id)
+        }
         settings.removeAllSecrets(for: id)
         settings.accounts.removeAll { $0.id == id }
     }

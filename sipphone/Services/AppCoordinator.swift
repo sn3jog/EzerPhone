@@ -53,6 +53,12 @@ final class AppCoordinator: ObservableObject {
         runRegisterFlow(reason: "foreground")
     }
 
+    /// A VoIP push woke the app: the SIP connection is probably gone, so knock and register again
+    /// (the PBX is waiting for that REGISTER before it sends the INVITE).
+    func wakeForPush() {
+        runRegisterFlow(reason: "push")
+    }
+
     func settingsDidChange() {
         scheduleReKnock()
         runRegisterFlow(reason: "settings changed")
@@ -105,6 +111,7 @@ final class AppCoordinator: ObservableObject {
             await MainActor.run {
                 LinphoneManager.shared.register(accounts: activeAccounts, settingsStore: settings)
             }
+            await PushService.shared.syncAll()
         }
     }
 

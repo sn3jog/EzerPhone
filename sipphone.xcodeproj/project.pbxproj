@@ -306,6 +306,7 @@
 		000000000000000112000000 /* Release configuration for PBXNativeTarget "sipphone" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = sipphone.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = D29VDXCPL8;
