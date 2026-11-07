@@ -35,6 +35,12 @@ final class ProvisioningService: ObservableObject {
         let tls: Bool
         let srtp: Bool
         let knock: Knock?
+        let push: Push?
+
+        struct Push: Decodable {
+            let url: String
+            let token: String
+        }
     }
 
     /// `ezerphone://setup?t=<token>`
@@ -99,8 +105,14 @@ final class ProvisioningService: ObservableObject {
         }
         settings.setPassword(config.password, for: id)
         if let knock = config.knock { settings.setKnockToken(knock.token, for: id) }
+        if let push = config.push, let idx = settings.accounts.firstIndex(where: { $0.id == id }) {
+            settings.accounts[idx].pushEnabled = true
+            settings.accounts[idx].pushURL = push.url
+            settings.setPushToken(push.token, for: id)
+        }
         if settings.selectedAccountId == nil { settings.selectedAccountId = id }
         AppCoordinator.shared.settingsDidChange()
+        PushService.shared.syncRegistrations()
     }
 
     private func apply(knock: Response.Knock?, toIndex idx: Int, settings: SipSettings) {

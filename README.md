@@ -29,8 +29,10 @@ The app collects nothing for its developer: see [PRIVACY.md](PRIVACY.md).
 
 ## Notes
 
-- Push notifications for incoming calls need a paid Apple developer account (PushKit). Without
-  it, iOS drops the SIP registration when the app goes to the background.
+- iOS drops the SIP connection when the app goes to the background. To ring anyway, an account
+  can name a push gateway (Settings → the account → Incoming in the background), which wakes the
+  app with a VoIP push when its PBX asks it to. Sending those pushes takes the publisher's APNs
+  key, so a build under another team needs its own key and gateway.
 - The interface is built from its own small design system, `Views/InkStyle.swift` and
   `Views/InkGlyphs.swift`.
 - `ezerphone://setup?t=<token>` is the URL scheme used for one-tap setup.

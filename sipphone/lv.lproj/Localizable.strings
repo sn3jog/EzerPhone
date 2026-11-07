@@ -88,3 +88,9 @@
 "Классическое светлое" = "Klasisks gaišs";
 "Классическое тёмное" = "Klasisks tumšs";
 "Классическое, как в системе" = "Klasisks, kā sistēmā";
+"Входящие в фоне" = "Ienākošie fonā";
+"Будить приложение при входящем" = "Modināt lietotni ienākošā zvana laikā";
+"Адрес push-шлюза" = "Push vārtejas adrese";
+"Токен шлюза" = "Vārtejas marķieris";
+"Токен устройства" = "Ierīces marķieris";
+"Чтобы входящий звонок будил свёрнутое приложение, АТС этого аккаунта должна быть подключена к push-шлюзу. Адрес и токен выдаёт её администратор. Сторонние провайдеры обычно этого не поддерживают." = "Lai ienākošais zvans pamodinātu lietotni fonā, šī konta telefona centrālei jābūt savienotai ar push vārteju. Adresi un marķieri nodrošina tās administrators. Ārējie pakalpojumu sniedzēji to parasti neatbalsta.";
