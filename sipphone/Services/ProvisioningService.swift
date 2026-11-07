@@ -51,8 +51,8 @@ final class ProvisioningService: ObservableObject {
 
     private static let inviteRE = try! NSRegularExpression(pattern: "^/i/([A-Za-z0-9_-]{20,64})$")
 
-    /// Two forms: `ezerphone://setup?t=<token>[&s=<server base>]` (without `s` the build's own server is
-    /// used) and the page address `https://<host>[:port]/i/<token>` that the PBX sends as a link.
+    /// Two forms: `ezerphone://setup?t=<token>[&s=<server base>]` (without `s` the build's own server, if
+    /// it has one, is used) and the page address `https://<host>[:port]/i/<token>` that the PBX sends as a link.
     private func parse(_ url: URL) -> (token: String, named: String?)? {
         if url.scheme == "ezerphone", url.host == "setup",
            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
@@ -72,7 +72,7 @@ final class ProvisioningService: ObservableObject {
     func handle(url: URL) {
         guard let (token, named) = parse(url) else { return }
         let builtin = Self.cleanBase(SecretsConfig.serverBase)
-        guard let base = named.map(Self.cleanBase) ?? builtin, base != Self.placeholderBase else {
+        guard let base = named.map(Self.cleanBase) ?? builtin else {
             state = .failed(tr("Ссылка не содержит корректного адреса сервера."))
             return
         }
@@ -94,8 +94,6 @@ final class ProvisioningService: ObservableObject {
         pending = nil
         state = .idle
     }
-
-    private static let placeholderBase = "https://pbx.example.com:8443"
 
     /// `https://host[:port]` only: no credentials, path, query or other scheme. nil when it isn't one.
     private static func cleanBase(_ text: String) -> String? {

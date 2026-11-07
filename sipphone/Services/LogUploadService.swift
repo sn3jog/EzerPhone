@@ -25,7 +25,7 @@ enum LogUploadService {
 
     static func uploadCurrentLog(reason: String) {
         #if DEBUG
-        guard !SecretsConfig.logUploadToken.isEmpty else { return }
+        guard !SecretsConfig.logUploadToken.isEmpty, !SecretsConfig.serverBase.isEmpty else { return }
         if let last = lastUploadAt, Date().timeIntervalSince(last) < cooldown { return }
         guard let path = currentLogPath(),
               let data = FileManager.default.contents(atPath: path),

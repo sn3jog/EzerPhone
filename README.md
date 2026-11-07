@@ -15,11 +15,13 @@ Requires iOS 15 or later.
 1. **Signing.** The project is set up for the App Store build (`info.ezer.sipphone`). To build
    your own copy, open `sipphone.xcodeproj`, select the `sipphone` target, pick your own team
    under Signing & Capabilities and change the bundle identifier to one of your own.
-2. **Server.** `sipphone/Services/SecretsConfig.swift` holds a placeholder `serverBase`. It is
-   the URL of the helper service that sits next to your PBX and offers `provision.php`
-   (one-tap setup), `knock.php` (IP allow-listing before registration) and `logupload.php`
-   (debug logs). Leave the log token empty to disable log upload. Without such a service the
-   app still works: enter your SIP account by hand in Settings.
+2. **Server.** The app is not tied to any PBX and ships with no server address. Enter a SIP
+   account by hand in Settings, or use a setup link from your PBX: `ezerphone://setup?t=<token>&s=https://host:port`
+   or the page address `https://host:port/i/<token>` (paste it with "Paste setup link" in Settings).
+   The helper service behind such links offers `provision.php` (one-tap setup), `knock.php`
+   (IP allow-listing before registration) and `push.php` (VoIP push). A server named by a link is
+   shown to the user and must be confirmed. `SecretsConfig.swift` can optionally name a server for
+   debug log upload; leave it empty otherwise.
 3. **Dependencies** come through Swift Package Manager (`linphone-sdk-swift-ios`) and resolve
    when the project is opened.
 
@@ -28,7 +30,7 @@ Requires iOS 15 or later.
 Without a push, iOS drops the SIP connection when the app goes to the background and incoming calls are lost. The app supports PushKit VoIP push:
 
 1. In your Apple developer account enable **Push Notifications** for the App ID (Xcode does this itself with automatic signing; the Release configuration signs with `sipphone.entitlements`) and create an **APNs key** (`.p8`).
-2. Your PBX needs the matching server side: store the token that the app sends with `POST <serverBase>/push.php` (`{"u": number, "p": SIP password, "token": hex, "env": "production"|"sandbox"}`), send a VoIP push (`apns-push-type: voip`, topic `<bundle id>.voip`, payload with `caller`) when a call arrives for that number, and hold the call until the phone registers again. That part is not in this repository.
+2. Your PBX needs the matching server side: store the token that the app sends with `POST <your server>/push.php` (`{"u": number, "p": SIP password, "token": hex, "env": "production"|"sandbox"}`), send a VoIP push (`apns-push-type: voip`, topic `<bundle id>.voip`, payload with `caller`) when a call arrives for that number, and hold the call until the phone registers again. That part is not in this repository.
 3. Debug builds carry no push entitlement (a free Personal Team can't have it) and use the sandbox environment if you add it yourself.
 
 ## Privacy

@@ -1,11 +1,11 @@
 import Foundation
 
-/// Per-installation settings. Replace the placeholders with your own server before
-/// building; nothing here is a SIP credential.
+/// Optional per-installation settings. The app is not tied to any PBX: servers come from setup
+/// links (`ezerphone://setup?t=…&s=https://host:port`) and from what the user types in.
 enum SecretsConfig {
-    /// Base URL of the helper service that sits next to your PBX
-    /// (provision.php, knock.php, logupload.php), without a trailing slash.
-    static let serverBase = "https://pbx.example.com:8443"
+    /// Base URL of a helper service that debug builds use for log upload (and that setup links
+    /// without a server address fall back to), without a trailing slash. Leave empty for none.
+    static let serverBase = ""
 
     /// Gate for the debug log-upload endpoint. Leave empty to disable log upload.
     static let logUploadToken = ""
