@@ -20,6 +20,17 @@ struct SipAccount: Identifiable, Codable, Equatable {
     var knockURL: String = ""
     var knockIntervalMinutes: Int = 300
 
+    // Base URL of the PBX's helper service (push.php and friends), e.g. https://pbx.example.com:8443.
+    // Set by a setup link; accounts that predate it use the build's own server (see helperBase).
+    var serverBase: String = ""
+
+    /// Where this account's helper service lives, or "" when there is none (an ordinary provider).
+    var helperBase: String {
+        if !serverBase.isEmpty { return serverBase }
+        let builtin = SecretsConfig.serverBase
+        return URL(string: builtin)?.host?.lowercased() == domain.lowercased() ? builtin : ""
+    }
+
     // VPN — per account. Requires a paid Apple Developer account (Personal
     // VPN capability isn't available on free/Personal Team signing), so the
     // UI keeps this disabled until that's in place.
@@ -31,7 +42,7 @@ struct SipAccount: Identifiable, Codable, Equatable {
     // and the synthesized decoder would reject them — silently emptying the list.
     private enum CodingKeys: String, CodingKey {
         case id, label, domain, port, username, transportIsTLS, enabled, requireSRTP
-        case knockEnabled, knockURL, knockIntervalMinutes
+        case knockEnabled, knockURL, knockIntervalMinutes, serverBase
         case vpnEnabled, vpnServer, vpnUsername
     }
 
@@ -60,6 +71,7 @@ struct SipAccount: Identifiable, Codable, Equatable {
         knockEnabled = try c.decodeIfPresent(Bool.self, forKey: .knockEnabled) ?? false
         knockURL = try c.decodeIfPresent(String.self, forKey: .knockURL) ?? ""
         knockIntervalMinutes = try c.decodeIfPresent(Int.self, forKey: .knockIntervalMinutes) ?? 300
+        serverBase = try c.decodeIfPresent(String.self, forKey: .serverBase) ?? ""
         vpnEnabled = try c.decodeIfPresent(Bool.self, forKey: .vpnEnabled) ?? false
         vpnServer = try c.decodeIfPresent(String.self, forKey: .vpnServer) ?? ""
         vpnUsername = try c.decodeIfPresent(String.self, forKey: .vpnUsername) ?? ""

@@ -6,7 +6,7 @@ import CryptoKit
 /// connection. The server side is described in ops/server/PUSH.md (token store, APNs, dialplan wait).
 ///
 /// Flow: PushKit gives a token -> it is sent to the PBX together with the number and SIP password
-/// (`POST <serverBase>/push.php`) -> a call to the number makes the PBX send a push -> the push has to be
+/// (`POST <account.helperBase>/push.php`) -> a call to the number makes the PBX send a push -> the push has to be
 /// reported to CallKit at once (iOS kills apps that don't) while the app re-registers, and the INVITE that
 /// follows is attached to that same CallKit call (`CallKitManager.reportIncomingCall`).
 ///
@@ -64,12 +64,10 @@ final class PushService: NSObject, PKPushRegistryDelegate {
 
     // MARK: - Telling the server
 
-    /// Only accounts on our own PBX take part; other providers never see the token.
-    private var ownHost: String? { URL(string: SecretsConfig.serverBase)?.host }
-
+    /// Only accounts that have a helper service (set up from a link, or on the build's own PBX) take
+    /// part; other providers never see the token.
     private func accountsOnOurServer() -> [SipAccount] {
-        guard let host = ownHost else { return [] }
-        return SipSettings.shared.accounts.filter { $0.domain.lowercased() == host.lowercased() }
+        SipSettings.shared.accounts.filter { !$0.helperBase.isEmpty }
     }
 
     private func fingerprint(_ account: SipAccount, password: String, token: String) -> String {
@@ -92,19 +90,20 @@ final class PushService: NSObject, PKPushRegistryDelegate {
             if account.enabled && account.isValid && !password.isEmpty {
                 let print = fingerprint(account, password: password, token: token)
                 if synced[id] == print { continue }
-                if await send(username: account.username, password: password, token: token) { synced[id] = print }
+                if await send(base: account.helperBase, username: account.username, password: password, token: token) { synced[id] = print }
             } else if synced[id] != nil, !password.isEmpty {
-                if await send(username: account.username, password: password, token: "") { synced[id] = nil }
+                if await send(base: account.helperBase, username: account.username, password: password, token: "") { synced[id] = nil }
             }
         }
         UserDefaults.standard.set(synced, forKey: syncedKey)
     }
 
     /// Call before an account's secrets are deleted, so the server stops waking this phone for it.
-    func forget(username: String, password: String, accountId: UUID) {
-        guard !password.isEmpty else { return }
+    func forget(account: SipAccount, password: String) {
+        let accountId = account.id
+        guard !password.isEmpty, !account.helperBase.isEmpty else { return }
         Task {
-            if await send(username: username, password: password, token: "") {
+            if await send(base: account.helperBase, username: account.username, password: password, token: "") {
                 var synced = UserDefaults.standard.dictionary(forKey: syncedKey) as? [String: String] ?? [:]
                 synced[accountId.uuidString] = nil
                 UserDefaults.standard.set(synced, forKey: syncedKey)
@@ -112,8 +111,8 @@ final class PushService: NSObject, PKPushRegistryDelegate {
         }
     }
 
-    private func send(username: String, password: String, token: String) async -> Bool {
-        guard let url = URL(string: SecretsConfig.serverBase + "/push.php") else { return false }
+    private func send(base: String, username: String, password: String, token: String) async -> Bool {
+        guard let url = URL(string: base + "/push.php") else { return false }
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")

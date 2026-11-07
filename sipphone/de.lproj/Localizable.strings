@@ -88,3 +88,8 @@
 "Классическое светлое" = "Klassisch hell";
 "Классическое тёмное" = "Klassisch dunkel";
 "Классическое, как в системе" = "Klassisch, wie im System";
+"Добавить аккаунт с сервера %@?" = "Konto vom Server %@ hinzufügen?";
+"Добавить" = "Hinzufügen";
+"Ссылка не содержит корректного адреса сервера." = "Der Link enthält keine gültige Serveradresse.";
+"Вставить ссылку настройки" = "Einrichtungslink einfügen";
+"В буфере обмена нет ссылки настройки." = "In der Zwischenablage ist kein Einrichtungslink.";

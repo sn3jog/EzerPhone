@@ -33,6 +33,7 @@ struct SettingsView: View {
                             InkRule(seed: InkSeed.of(account.id.uuidString))
                         }
                         addButton
+                        pasteLinkButton
                     }
 
                     InkSection("Оформление") {
@@ -195,6 +196,13 @@ struct SettingsView: View {
         .accessibilityAddTraits(theme.choice == choice ? .isSelected : [])
     }
 
+    private var pasteLinkButton: some View {
+        InkWideButton(title: "Вставить ссылку настройки", glyph: .plus) {
+            ProvisioningService.shared.handlePasted(UIPasteboard.general.string ?? "")
+        }
+        .padding(.bottom, 10)
+    }
+
     private var addButton: some View {
         InkWideButton(title: "Добавить аккаунт", glyph: .plus) {
             let newAccount = SipAccount(label: "", domain: "", port: 5061, username: "", transportIsTLS: true)
@@ -236,7 +244,7 @@ struct SettingsView: View {
 
     private func delete(_ id: UUID) {
         if let account = settings.accounts.first(where: { $0.id == id }) {
-            PushService.shared.forget(username: account.username, password: settings.password(for: id), accountId: id)
+            PushService.shared.forget(account: account, password: settings.password(for: id))
         }
         settings.removeAllSecrets(for: id)
         settings.accounts.removeAll { $0.id == id }

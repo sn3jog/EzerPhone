@@ -88,3 +88,8 @@
 "Классическое светлое" = "Classic light";
 "Классическое тёмное" = "Classic dark";
 "Классическое, как в системе" = "Classic, same as system";
+"Добавить аккаунт с сервера %@?" = "Add the account from server %@?";
+"Добавить" = "Add";
+"Ссылка не содержит корректного адреса сервера." = "The link does not contain a valid server address.";
+"Вставить ссылку настройки" = "Paste setup link";
+"В буфере обмена нет ссылки настройки." = "The clipboard has no setup link.";

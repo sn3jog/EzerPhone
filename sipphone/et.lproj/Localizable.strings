@@ -88,3 +88,8 @@
 "Классическое светлое" = "Klassikaline hele";
 "Классическое тёмное" = "Klassikaline tume";
 "Классическое, как в системе" = "Klassikaline, nagu süsteemis";
+"Добавить аккаунт с сервера %@?" = "Lisada konto serverist %@?";
+"Добавить" = "Lisa";
+"Ссылка не содержит корректного адреса сервера." = "Link ei sisalda kehtivat serveri aadressi.";
+"Вставить ссылку настройки" = "Kleebi seadistuslink";
+"В буфере обмена нет ссылки настройки." = "Lõikelaual pole seadistuslinki.";

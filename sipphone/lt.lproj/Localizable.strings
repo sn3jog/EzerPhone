@@ -88,3 +88,8 @@
 "Классическое светлое" = "Klasikinis šviesus";
 "Классическое тёмное" = "Klasikinis tamsus";
 "Классическое, как в системе" = "Klasikinis, kaip sistemoje";
+"Добавить аккаунт с сервера %@?" = "Pridėti paskyrą iš serverio %@?";
+"Добавить" = "Pridėti";
+"Ссылка не содержит корректного адреса сервера." = "Nuoroda neturi tinkamo serverio adreso.";
+"Вставить ссылку настройки" = "Įklijuoti nustatymo nuorodą";
+"В буфере обмена нет ссылки настройки." = "Iškarpinėje nėra nustatymo nuorodos.";
