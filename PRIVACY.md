@@ -32,7 +32,11 @@ no advertising, no tracking and no crash reporting.
 - **Push gateway.** iOS stops the app's connection in the background, so for accounts set
   up from a link of a PBX that supports it, the app registers this iPhone's push token with
   the EzerPhone push gateway and gets back an identifier and a secret. The gateway stores
-  only the push token; it does not log numbers. The app gives the identifier and secret,
+  only the push token, its environment, that random identifier and the time of the last
+  update. It does not know account numbers or passwords, uses the data only to deliver
+  incoming-call notifications, and shares the token only with Apple to deliver the push.
+  A record is deleted when you sign out of the account, when Apple reports the token
+  invalid, or after 90 days without an update. The app gives the identifier and secret,
   with the account's number and password, to that PBX's own server. When a call arrives,
   the PBX asks the gateway to wake the app, and the push sent through Apple carries the
   number called and the caller's number. The PBX never sees the push token.
@@ -52,4 +56,5 @@ EzerPhone is not directed at children and collects no data from anyone.
 ## Changes and contact
 
 Changes to this policy are published in this file. Questions can be asked through
-the issue tracker of the EzerPhone repository.
+the issue tracker of the EzerPhone repository; questions about the push gateway go to
+support@sip.ezer.info.
