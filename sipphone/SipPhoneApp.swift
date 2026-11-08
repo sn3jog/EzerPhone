@@ -40,10 +40,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // Ensure the CallKit provider exists from process launch, so it can
         // report calls even if the app was launched in the background.
         _ = CallKitManager.shared
-        // The coordinator wires incoming INVITEs to CallKit, and a push has to be able to
-        // launch the app with no UI, so neither can wait for the first view to appear.
-        _ = AppCoordinator.shared
-        PushService.shared.start()
         return true
     }
 }

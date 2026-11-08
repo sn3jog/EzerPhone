@@ -46,19 +46,11 @@ final class AppCoordinator: ObservableObject {
         }
         #endif
         runRegisterFlow(reason: "app start")
-        PushService.shared.syncRegistrations()
         scheduleReKnock()
     }
 
     func appWillEnterForeground() {
         runRegisterFlow(reason: "foreground")
-        PushService.shared.syncRegistrations()
-    }
-
-    /// A push may have launched the app in the background, where the UI's `start()` never runs.
-    func wakeForPush(wasSuspended: Bool) {
-        if wasSuspended { LinphoneManager.shared.reconnectAfterSuspension() }
-        runRegisterFlow(reason: "push")
     }
 
     func settingsDidChange() {

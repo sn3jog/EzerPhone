@@ -133,13 +133,6 @@ final class SipSettings: ObservableObject {
         KeychainStore.set(value, forKey: "sip.knockToken.\(accountId.uuidString)")
     }
 
-    func pushToken(for accountId: UUID) -> String {
-        KeychainStore.get(forKey: "sip.pushToken.\(accountId.uuidString)") ?? ""
-    }
-    func setPushToken(_ value: String, for accountId: UUID) {
-        KeychainStore.set(value, forKey: "sip.pushToken.\(accountId.uuidString)")
-    }
-
     func vpnPassword(for accountId: UUID) -> String {
         KeychainStore.get(forKey: "sip.vpnPassword.\(accountId.uuidString)") ?? ""
     }
@@ -157,7 +150,6 @@ final class SipSettings: ObservableObject {
     func removeAllSecrets(for accountId: UUID) {
         setPassword("", for: accountId)
         setKnockToken("", for: accountId)
-        setPushToken("", for: accountId)
         setVpnPassword("", for: accountId)
         setVpnSharedSecret("", for: accountId)
     }

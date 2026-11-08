@@ -58,9 +58,6 @@ struct SettingsView: View {
         }
         .inkOnChange(of: settings.accounts) { _ in
             coordinator.settingsDidChange()
-            // Not while the editor is open: every keystroke lands here, and a half-typed
-            // address must not receive the gateway's token.
-            if editingAccount == nil { PushService.shared.syncRegistrations() }
         }
         // .sheet(item:) with an Identifiable wrapper — not isPresented plus a captured
         // index, which produced a blank sheet when registration state changed underneath.
@@ -69,7 +66,6 @@ struct SettingsView: View {
                 AccountEditView(account: $settings.accounts[idx]) {
                     editingAccount = nil
                     coordinator.settingsDidChange()
-                    PushService.shared.syncRegistrations()
                 }
                 .inkSheetBackground()
             } else {
@@ -239,7 +235,6 @@ struct SettingsView: View {
     }
 
     private func delete(_ id: UUID) {
-        PushService.shared.forgetAccount(id)
         settings.removeAllSecrets(for: id)
         settings.accounts.removeAll { $0.id == id }
     }
@@ -254,8 +249,6 @@ private struct AccountEditView: View {
     @State private var portText: String = ""
     @State private var knockIntervalText: String = ""
     @State private var knockToken: String = ""
-    @State private var pushToken: String = ""
-    @ObservedObject private var push = PushService.shared
     @State private var vpnPassword: String = ""
     @State private var vpnSharedSecret: String = ""
 
@@ -304,33 +297,6 @@ private struct AccountEditView: View {
                                 }
                         }
                     }
-
-                    InkSection(
-                        "Входящие в фоне",
-                        footer: "Чтобы входящий звонок будил свёрнутое приложение, АТС этого аккаунта должна быть подключена к push-шлюзу. Адрес и токен выдаёт её администратор. Сторонние провайдеры обычно этого не поддерживают."
-                    ) {
-                        InkToggleRow(title: "Будить приложение при входящем", isOn: $account.pushEnabled)
-                        if account.pushEnabled {
-                            InkRule(seed: 30)
-                            InkField(title: "Адрес push-шлюза", text: $account.pushURL, keyboard: .URL)
-                            InkRule(seed: 31)
-                            InkField(title: "Токен шлюза", text: $pushToken, secure: true)
-                            if let token = push.voipToken {
-                                InkRule(seed: 32)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(tr("Токен устройства"))
-                                        .font(.ink(12, .italic, relativeTo: .caption))
-                                        .foregroundStyle(Ink.faded)
-                                    Text(token)
-                                        .font(.ink(12, relativeTo: .caption))
-                                        .foregroundStyle(Ink.faded)
-                                        .textSelection(.enabled)
-                                        .accessibilityIdentifier("voipToken")
-                                }
-                                .padding(.vertical, 8)
-                            }
-                        }
-                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
@@ -344,7 +310,6 @@ private struct AccountEditView: View {
             knockIntervalText = String(account.knockIntervalMinutes)
             password = settings.password(for: account.id)
             knockToken = settings.knockToken(for: account.id)
-            pushToken = settings.pushToken(for: account.id)
             vpnPassword = settings.vpnPassword(for: account.id)
             vpnSharedSecret = settings.vpnSharedSecret(for: account.id)
         }
@@ -353,9 +318,6 @@ private struct AccountEditView: View {
         }
         .inkOnChange(of: knockToken) { newValue in
             settings.setKnockToken(newValue, for: account.id)
-        }
-        .inkOnChange(of: pushToken) { newValue in
-            settings.setPushToken(newValue, for: account.id)
         }
         .inkOnChange(of: vpnPassword) { newValue in
             settings.setVpnPassword(newValue, for: account.id)

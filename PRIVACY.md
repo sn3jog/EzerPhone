@@ -1,6 +1,6 @@
 # EzerPhone Privacy Policy
 
-Last updated: 7 November 2026
+Last updated: 3 November 2026
 
 EzerPhone is a SIP softphone. It connects only to the telephony servers that you
 set up yourself, and the developer runs no server that the app talks to on its own.
@@ -29,13 +29,6 @@ reporting, and it does not send any data to the developer.
   numbers you call and the call audio. Their own privacy policies apply.
 - If you turn on "knock" for an account, the app calls the HTTPS address you entered
   before signing in, so that server learns your current IP address.
-- If you turn on "Wake the app for incoming calls" for an account, the app sends that
-  account's user name and domain, this iPhone's push token and a random device identifier
-  to the push gateway address entered for it. The gateway is run by your PBX's operator or
-  someone they work with. It uses this to wake the app through Apple's push service when a
-  call arrives, and that push carries the caller's number and name. Turning the option off
-  or deleting the account asks the gateway to remove the registration. The gateway
-  operator's own privacy policy applies.
 - If you open a one-tap setup link (`ezerphone://setup?t=…`), its one-time code is
   sent to the setup service named in the app to fetch the account settings.
 

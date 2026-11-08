@@ -20,11 +20,6 @@ struct SipAccount: Identifiable, Codable, Equatable {
     var knockURL: String = ""
     var knockIntervalMinutes: Int = 300
 
-    // Waking the app for incoming calls. Only works where the account's PBX is connected
-    // to a push gateway, so it is per account, and the gateway's token sits in the Keychain.
-    var pushEnabled: Bool = false
-    var pushURL: String = ""
-
     // VPN — per account. Requires a paid Apple Developer account (Personal
     // VPN capability isn't available on free/Personal Team signing), so the
     // UI keeps this disabled until that's in place.
@@ -37,7 +32,6 @@ struct SipAccount: Identifiable, Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case id, label, domain, port, username, transportIsTLS, enabled, requireSRTP
         case knockEnabled, knockURL, knockIntervalMinutes
-        case pushEnabled, pushURL
         case vpnEnabled, vpnServer, vpnUsername
     }
 
@@ -66,8 +60,6 @@ struct SipAccount: Identifiable, Codable, Equatable {
         knockEnabled = try c.decodeIfPresent(Bool.self, forKey: .knockEnabled) ?? false
         knockURL = try c.decodeIfPresent(String.self, forKey: .knockURL) ?? ""
         knockIntervalMinutes = try c.decodeIfPresent(Int.self, forKey: .knockIntervalMinutes) ?? 300
-        pushEnabled = try c.decodeIfPresent(Bool.self, forKey: .pushEnabled) ?? false
-        pushURL = try c.decodeIfPresent(String.self, forKey: .pushURL) ?? ""
         vpnEnabled = try c.decodeIfPresent(Bool.self, forKey: .vpnEnabled) ?? false
         vpnServer = try c.decodeIfPresent(String.self, forKey: .vpnServer) ?? ""
         vpnUsername = try c.decodeIfPresent(String.self, forKey: .vpnUsername) ?? ""

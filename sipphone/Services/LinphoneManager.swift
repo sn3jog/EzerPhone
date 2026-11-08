@@ -197,14 +197,6 @@ final class LinphoneManager: NSObject, ObservableObject {
         registeredPasswords = passwords
     }
 
-    /// After iOS suspended the app its SIP sockets are dead, though linphone doesn't know yet.
-    /// Cycling reachability drops them, so the REGISTER a push needs goes out on a new connection.
-    func reconnectAfterSuspension() {
-        guard !linphoneAccountsById.isEmpty, core.currentCall == nil else { return }
-        core.networkReachable = false
-        core.networkReachable = true
-    }
-
     func unregister() {
         core.clearAccounts()
         registeredAccounts = []

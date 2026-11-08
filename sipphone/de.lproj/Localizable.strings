@@ -88,9 +88,3 @@
 "Классическое светлое" = "Klassisch hell";
 "Классическое тёмное" = "Klassisch dunkel";
 "Классическое, как в системе" = "Klassisch, wie im System";
-"Входящие в фоне" = "Eingehend im Hintergrund";
-"Будить приложение при входящем" = "App bei eingehenden Anrufen wecken";
-"Адрес push-шлюза" = "Adresse des Push-Gateways";
-"Токен шлюза" = "Gateway-Token";
-"Токен устройства" = "Gerätetoken";
-"Чтобы входящий звонок будил свёрнутое приложение, АТС этого аккаунта должна быть подключена к push-шлюзу. Адрес и токен выдаёт её администратор. Сторонние провайдеры обычно этого не поддерживают." = "Damit ein eingehender Anruf die App im Hintergrund weckt, muss die Telefonanlage dieses Kontos mit einem Push-Gateway verbunden sein. Adresse und Token erhalten Sie von ihrem Administrator. Externe Anbieter unterstützen das meist nicht.";

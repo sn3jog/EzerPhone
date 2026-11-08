@@ -88,9 +88,3 @@
 "Классическое светлое" = "Clásico claro";
 "Классическое тёмное" = "Clásico oscuro";
 "Классическое, как в системе" = "Clásico, como el sistema";
-"Входящие в фоне" = "Entrantes en segundo plano";
-"Будить приложение при входящем" = "Activar la app con llamadas entrantes";
-"Адрес push-шлюза" = "Dirección de la pasarela push";
-"Токен шлюза" = "Token de la pasarela";
-"Токен устройства" = "Token del dispositivo";
-"Чтобы входящий звонок будил свёрнутое приложение, АТС этого аккаунта должна быть подключена к push-шлюзу. Адрес и токен выдаёт её администратор. Сторонние провайдеры обычно этого не поддерживают." = "Para que una llamada entrante active la app en segundo plano, la centralita de esta cuenta debe estar conectada a una pasarela push. Su administrador facilita la dirección y el token. Los proveedores externos no suelen admitirlo.";

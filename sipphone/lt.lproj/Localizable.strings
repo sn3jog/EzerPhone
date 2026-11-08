@@ -88,9 +88,3 @@
 "Классическое светлое" = "Klasikinis šviesus";
 "Классическое тёмное" = "Klasikinis tamsus";
 "Классическое, как в системе" = "Klasikinis, kaip sistemoje";
-"Входящие в фоне" = "Įeinantys fone";
-"Будить приложение при входящем" = "Pažadinti programėlę įeinant skambučiui";
-"Адрес push-шлюза" = "Push šliuzo adresas";
-"Токен шлюза" = "Šliuzo prieigos raktas";
-"Токен устройства" = "Įrenginio prieigos raktas";
-"Чтобы входящий звонок будил свёрнутое приложение, АТС этого аккаунта должна быть подключена к push-шлюзу. Адрес и токен выдаёт её администратор. Сторонние провайдеры обычно этого не поддерживают." = "Kad įeinantis skambutis pažadintų programėlę fone, šios paskyros telefonų stotis turi būti prijungta prie push šliuzo. Adresą ir prieigos raktą suteikia jos administratorius. Išoriniai paslaugų teikėjai to dažniausiai nepalaiko.";
