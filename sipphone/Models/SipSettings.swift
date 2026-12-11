@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import Security
 
 /// Persisted SIP accounts, each with its own access (knock) and VPN config.
 final class SipSettings: ObservableObject {
@@ -120,10 +121,10 @@ final class SipSettings: ObservableObject {
     // MARK: - Per-account secrets (Keychain, never plaintext in UserDefaults)
 
     func password(for accountId: UUID) -> String {
-        KeychainStore.get(forKey: "sip.password.\(accountId.uuidString)") ?? ""
+        KeychainStore.get(forKey: "sip.password.\(accountId.uuidString)", backgroundAccessible: true) ?? ""
     }
     func setPassword(_ value: String, for accountId: UUID) {
-        KeychainStore.set(value, forKey: "sip.password.\(accountId.uuidString)")
+        KeychainStore.set(value, forKey: "sip.password.\(accountId.uuidString)", backgroundAccessible: true)
     }
 
     func knockToken(for accountId: UUID) -> String {
@@ -157,7 +158,7 @@ final class SipSettings: ObservableObject {
 
 /// Minimal Keychain wrapper — credentials never belong in UserDefaults.
 enum KeychainStore {
-    static func set(_ value: String, forKey key: String) {
+    static func set(_ value: String, forKey key: String, backgroundAccessible: Bool = false) {
         let data = Data(value.utf8)
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -167,21 +168,44 @@ enum KeychainStore {
         guard !value.isEmpty else { return }
         var attributes = query
         attributes[kSecValueData as String] = data
-        // Explicit, restrictive class: never syncs to iCloud, unreadable before first unlock.
-        attributes[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        // SIP registration needs its credential when a VoIP push wakes the app.
+        attributes[kSecAttrAccessible as String] = backgroundAccessible
+            ? kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            : kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         SecItemAdd(attributes as CFDictionary, nil)
     }
 
-    static func get(forKey key: String) -> String? {
+    static func get(forKey key: String, backgroundAccessible: Bool = false) -> String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrAccount as String: key,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
+            kSecAttrAccount as String: key
         ]
+        var search = query
+        search[kSecReturnData as String] = true
+        search[kSecMatchLimit as String] = kSecMatchLimitOne
+        if backgroundAccessible {
+            search[kSecReturnAttributes as String] = true
+        }
+
         var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess, let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        guard SecItemCopyMatching(search as CFDictionary, &result) == errSecSuccess else {
+            return nil
+        }
+        if !backgroundAccessible {
+            return (result as? Data).flatMap { String(data: $0, encoding: .utf8) }
+        }
+
+        guard let attributes = result as? [String: Any],
+              let data = attributes[kSecValueData as String] as? Data,
+              let password = String(data: data, encoding: .utf8) else {
+            return nil
+        }
+        if attributes[kSecAttrAccessible as String] as? String == kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String {
+            // Upgrade in place on the first successful read. An update failure
+            // leaves the old item intact and can be retried on the next read.
+            let update = [kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+            SecItemUpdate(query as CFDictionary, update as CFDictionary)
+        }
+        return password
     }
 }
